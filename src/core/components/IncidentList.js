@@ -20,7 +20,7 @@ export class IncidentList extends Component {
     return `
       <section
         aria-label="Incidents" hidden
-        class="group/card fixed top-17 left-3 z-10 flex max-h-[calc(50dvh-5.5rem)] w-fit max-w-[calc(100%-1.5rem)] flex-col rounded-full bg-white px-3 shadow-lg data-expanded:right-3 data-expanded:w-auto data-expanded:rounded-xl data-expanded:px-4 data-expanded:pb-1 md:max-h-[calc(40dvh-7rem)] md:data-expanded:right-auto md:data-expanded:w-96 lg:left-[calc(var(--sidebar-width)+0.75rem)] lg:transition-[left] lg:duration-200 lg:data-expanded:w-80 xl:data-expanded:w-96 motion-reduce:transition-none max-md:[#app:has([data-place-card]:not([hidden]))_&]:invisible"
+        class="group/card fixed top-17 left-3 z-10 flex max-h-[calc(50dvh-5.5rem)] w-fit max-w-[calc(100%-1.5rem)] flex-col rounded-full bg-white px-3 shadow-lg data-expanded:right-3 data-expanded:w-auto data-expanded:rounded-xl data-expanded:px-4 data-expanded:pb-1 md:max-h-[calc(40dvh-7rem)] md:data-expanded:right-auto md:data-expanded:w-96 lg:left-[calc(var(--sidebar-width)+0.75rem)] lg:transition-[left] lg:duration-200 lg:data-expanded:w-80 xl:data-expanded:w-96 motion-reduce:transition-none max-md:[#app:has([data-place-card]:not([hidden]))_&]:invisible [#app:has([data-full-view]:not([hidden]))_&]:hidden"
       >
         <button
           type="button" data-toggle aria-expanded="false" aria-controls="incident-items"

@@ -1,6 +1,7 @@
 export const Time = Object.freeze({
   SECONDS_PER_MINUTE: 60,
   MINUTES_PER_HOUR: 60,
+  MS_PER_SECOND: 1000,
   REFRESH_MS: 5 * 60 * 1000,
   REFRESH_CHECK_MS: 30 * 1000,
   SEARCH_DELAY_MS: 350,

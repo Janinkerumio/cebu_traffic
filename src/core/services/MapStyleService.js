@@ -1,3 +1,4 @@
+import { TomTomVersion } from '../enums/index.js'
 import { TomTomClient } from './common/TomTomClient.js'
 
 // Loads the style for each map type.
@@ -7,7 +8,7 @@ export class MapStyleService extends TomTomClient {
   #styles = new Map()
 
   constructor({ tomTomKey, mapStyleUrl, satelliteUrl }) {
-    super(tomTomKey)
+    super(tomTomKey, TomTomVersion.MAP_DISPLAY)
     this.#styleUrl = mapStyleUrl
     this.#satelliteUrl = satelliteUrl
   }

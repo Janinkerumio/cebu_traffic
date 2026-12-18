@@ -1,20 +1,20 @@
-// TomTom iconCategory codes and the names shown to users.
+// TomTom Orbis iconCategory codes and the names shown to users.
 export class IncidentCategory {
   static #byCode = new Map()
 
-  static UNKNOWN = new IncidentCategory(0, 'Incident')
-  static ACCIDENT = new IncidentCategory(1, 'Accident')
-  static FOG = new IncidentCategory(2, 'Fog')
-  static DANGEROUS_CONDITIONS = new IncidentCategory(3, 'Dangerous conditions')
-  static RAIN = new IncidentCategory(4, 'Rain')
-  static ICE = new IncidentCategory(5, 'Ice')
-  static TRAFFIC_JAM = new IncidentCategory(6, 'Traffic jam')
-  static LANE_CLOSED = new IncidentCategory(7, 'Lane closed')
-  static ROAD_CLOSED = new IncidentCategory(8, 'Road closed')
-  static ROAD_WORKS = new IncidentCategory(9, 'Road works')
-  static WIND = new IncidentCategory(10, 'Wind')
-  static FLOODING = new IncidentCategory(11, 'Flooding')
-  static BROKEN_DOWN_VEHICLE = new IncidentCategory(14, 'Broken-down vehicle')
+  static UNKNOWN = new IncidentCategory('unknown', 'Incident')
+  static ACCIDENT = new IncidentCategory('accident', 'Accident')
+  static FOG = new IncidentCategory('fog', 'Fog')
+  static DANGEROUS_CONDITIONS = new IncidentCategory('dangerousConditions', 'Dangerous conditions')
+  static RAIN = new IncidentCategory('rain', 'Rain')
+  static ICE = new IncidentCategory('ice', 'Ice')
+  static TRAFFIC_JAM = new IncidentCategory('jam', 'Traffic jam')
+  static LANE_CLOSED = new IncidentCategory('laneClosed', 'Lane closed')
+  static ROAD_CLOSED = new IncidentCategory('roadClosed', 'Road closed')
+  static ROAD_WORKS = new IncidentCategory('roadWorks', 'Road works')
+  static WIND = new IncidentCategory('wind', 'Wind')
+  static FLOODING = new IncidentCategory('flooding', 'Flooding')
+  static BROKEN_DOWN_VEHICLE = new IncidentCategory('brokenDownVehicle', 'Broken-down vehicle')
 
   constructor(code, label) {
     this.code = code

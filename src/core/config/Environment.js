@@ -25,6 +25,11 @@ export class Environment {
     return Environment.#REQUIRED.filter((name) => !this.#values[name])
   }
 
+  // Optional, for v2's truck ban: national holidays, with {year} where the year goes.
+  get holidaysUrl() {
+    return this.#values.VITE_HOLIDAYS_URL ?? ''
+  }
+
   get tomTomKey() {
     return this.#values.VITE_TOMTOM_KEY
   }

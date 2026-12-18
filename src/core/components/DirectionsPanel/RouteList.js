@@ -13,6 +13,10 @@ export class RouteList extends Component {
         <p data-message class="mt-3 text-sm text-slate-700 empty:hidden" role="status"></p>
         <div data-results hidden>
           <div data-cards class="mt-3 space-y-2"></div>
+          <button type="button" data-start hidden class="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-blue-700 px-4 py-2.5 font-semibold text-white shadow-sm hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            <svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z" /></svg>
+            Start
+          </button>
           <div class="mt-2 flex items-center justify-between text-sm text-slate-600">
             <span data-checked></span>
             <button type="button" data-refresh class="cursor-pointer rounded px-2 py-1 font-medium text-blue-700 hover:bg-blue-50">
@@ -26,6 +30,12 @@ export class RouteList extends Component {
 
   onMount() {
     this.find('[data-refresh]').addEventListener('click', () => this.emit(AppEvent.ROUTES_REFRESH))
+    this.find('[data-start]').addEventListener('click', () => this.emit(AppEvent.ROUTE_START))
+  }
+
+  // Shows the Start button, for a version that can guide the drive.
+  enableStart() {
+    this.find('[data-start]').hidden = false
   }
 
   show(recommendation) {

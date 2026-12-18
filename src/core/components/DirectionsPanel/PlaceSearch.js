@@ -176,8 +176,13 @@ export class PlaceSearch extends Component {
     if (event.key === Key.DOWN) this.#setActive((this.#activeIndex + 1) % count)
     else if (event.key === Key.UP) {
       this.#setActive(this.#activeIndex <= 0 ? count - 1 : this.#activeIndex - 1)
-    } else if (event.key === Key.ENTER) this.#select(Math.max(this.#activeIndex, 0))
-    else return
+    } else if (event.key === Key.ENTER) {
+      // With nothing highlighted, Enter takes the first place found, not "Choose on map".
+      const firstPlace = this.#items.findIndex((item) => !item.isMapChoice)
+      const index = this.#activeIndex >= 0 ? this.#activeIndex : firstPlace
+      if (index === -1) return
+      this.#select(index)
+    } else return
     event.preventDefault()
   }
 

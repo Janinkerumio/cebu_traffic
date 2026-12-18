@@ -14,6 +14,11 @@ export class Incident {
     this.#properties = properties
   }
 
+  // TomTom's id: the same incident keeps it from one download to the next.
+  get key() {
+    return this.#properties.id ?? `${this.#properties.iconCategory}:${this.position.join(',')}`
+  }
+
   get category() {
     return IncidentCategory.fromCode(this.#properties.iconCategory)
   }
@@ -39,12 +44,12 @@ export class Incident {
   }
 
   get delaySeconds() {
-    return this.#properties.delay ?? 0
+    return this.#properties.delayInSeconds ?? 0
   }
 
   // The delay, when it started and how much road it affects, as far as TomTom knows.
   get details() {
-    const { startTime, length } = this.#properties
+    const { startTime, lengthInMeters: length } = this.#properties
     const facts = []
     if (this.delaySeconds >= Time.SECONDS_PER_MINUTE) {
       facts.push(`${Format.duration(this.delaySeconds)} delay`)

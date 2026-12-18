@@ -1,6 +1,6 @@
 import { VectorTile } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
-import { TomTomQuery } from '../enums/index.js'
+import { TomTomHeader, TomTomQuery, TomTomVersion } from '../enums/index.js'
 import { Incident } from '../models/Incident.js'
 import { TrafficRoad } from '../models/TrafficRoad.js'
 import { Geo } from '../utils/Geo.js'
@@ -13,7 +13,7 @@ export class TrafficService extends TomTomClient {
   #roads = null // the last download: { time, promise }
 
   constructor({ tomTomKey, flowTileUrl, flowVectorUrl, incidentsUrl }) {
-    super(tomTomKey)
+    super(tomTomKey, TomTomVersion.TRAFFIC)
     this.#flowTileUrl = flowTileUrl
     this.#flowVectorUrl = flowVectorUrl
     this.#incidentsUrl = incidentsUrl
@@ -21,7 +21,11 @@ export class TrafficService extends TomTomClient {
 
   // The timestamp makes each refresh a new URL, so old tiles aren't reused.
   getFlowTileUrl() {
-    return this.buildUrl(this.#flowTileUrl, { tileSize: TomTomQuery.TILE_SIZE, t: Date.now() })
+    return this.buildUrl(this.#flowTileUrl, {
+      style: TomTomQuery.FLOW_STYLE,
+      tileSize: TomTomQuery.TILE_SIZE,
+      t: Date.now(),
+    })
   }
 
   // Metro Cebu's main roads as lines, with their current speeds. maxAgeMs lets callers
@@ -38,12 +42,15 @@ export class TrafficService extends TomTomClient {
   }
 
   async fetchIncidents() {
-    const { incidents = [] } = await this.fetchJson(this.#incidentsUrl, {
-      bbox: TomTomQuery.METRO_CEBU_BOUNDS,
-      fields: TomTomQuery.INCIDENT_FIELDS,
-      language: TomTomQuery.LANGUAGE,
-      timeValidityFilter: TomTomQuery.CURRENT_ONLY,
-    })
+    const { incidents = [] } = await this.fetchJson(
+      this.#incidentsUrl,
+      { bbox: TomTomQuery.METRO_CEBU_BOUNDS, timeValidity: TomTomQuery.CURRENT_ONLY },
+      undefined,
+      {
+        [TomTomHeader.ATTRIBUTES]: TomTomQuery.INCIDENT_ATTRIBUTES,
+        [TomTomHeader.ACCEPT_LANGUAGE]: TomTomQuery.LANGUAGE,
+      },
+    )
     return incidents.map((data) => new Incident(data))
   }
 
@@ -55,7 +62,7 @@ export class TrafficService extends TomTomClient {
     ]
     const features = Array.from({ length: layer?.length ?? 0 }, (_, i) => layer.feature(i))
     return features
-      .filter(({ properties }) => properties.traffic_level > 0 && !properties.road_closure)
+      .filter(({ properties }) => properties.relative_speed > 0 && !properties.road_closure)
       .flatMap((feature) => {
         const { type, coordinates } = feature.toGeoJSON(x, y, z).geometry
         const paths = type === 'LineString' ? [coordinates] : coordinates

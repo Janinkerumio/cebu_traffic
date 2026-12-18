@@ -27,9 +27,11 @@ import { RoutingService } from './services/RoutingService.js'
 import { SearchService } from './services/SearchService.js'
 import { TrafficService } from './services/TrafficService.js'
 
-// Creates the main objects and connects them.
+// Creates the main objects and connects them. This is the whole of v1. Later versions
+// pass features, which add their own parts: see #installFeatures.
 export class App {
   #root
+  #features
   #environment = new Environment()
   #map = new TrafficMap()
   #header = new AppHeader()
@@ -41,8 +43,14 @@ export class App {
   #region = new RegionService(this.#environment)
   #location = new LocationService(this.#region)
 
-  constructor(root) {
+  #preferences = new PreferencesService()
+  #routing = new RoutingService(this.#environment)
+  #traffic = new TrafficService(this.#environment)
+
+  // features: objects with install(context), as described at #installFeatures.
+  constructor(root, { features = [] } = {}) {
     this.#root = root
+    this.#features = features
   }
 
   start() {
@@ -57,27 +65,57 @@ export class App {
     ]
     components.forEach((component) => component.mount(this.#root))
 
-    this.#map.setPanels({ bottom: this.#directions.element, top: this.#incidents.element })
     this.#map.setRegion(this.#region)
 
     const { missing } = this.#environment
     if (missing.length > 0) {
+      this.#setPanels()
       this.#notice.show(`${Message.MISSING_ENV} ${missing.join(', ')}`)
       return
     }
-    this.#createControllers().forEach((controller) => controller.start())
+    const controllers = this.#createControllers()
+    const routes = controllers.find((controller) => controller instanceof RouteController)
+    const features = this.#installFeatures(routes)
+    this.#setPanels(features.flatMap(({ panels }) => panels ?? []))
+    ;[...controllers, ...features.flatMap(({ controllers = [] }) => controllers)].forEach(
+      (controller) => controller.start(),
+    )
+  }
+
+  // A feature gets the parts it builds on, and gives back what it adds:
+  // { controllers, panels: { bottom, top } }, the panels being lists of elements over the map.
+  #installFeatures(routes) {
+    const context = {
+      root: this.#root,
+      map: this.#map,
+      directions: this.#directions,
+      incidents: this.#incidents,
+      location: this.#location,
+      preferences: this.#preferences,
+      routing: this.#routing,
+      traffic: this.#traffic,
+      routes,
+    }
+    return this.#features.map((feature) => feature.install(context))
+  }
+
+  // The panels over the map, so it keeps things in view around them.
+  #setPanels(extra = []) {
+    this.#map.setPanels({
+      bottom: [this.#directions.element, ...extra.flatMap(({ bottom }) => bottom ?? [])],
+      top: [this.#incidents.element, ...extra.flatMap(({ top }) => top ?? [])],
+    })
   }
 
   // Layers are drawn in this order: buildings, traffic, places, routes, then the commute.
   #createControllers() {
     const animator = new PulseAnimator(this.#map.instance)
-    const trafficService = new TrafficService(this.#environment)
     const traffic = new TrafficController({
       map: this.#map,
       list: this.#incidents,
       search: this.#directions.search,
       notice: this.#notice,
-      service: trafficService,
+      service: this.#traffic,
       animator,
     })
     const searchService = new SearchService(this.#environment)
@@ -92,7 +130,7 @@ export class App {
       map: this.#map,
       panel: this.#directions,
       incidents: this.#incidents,
-      service: new RoutingService(this.#environment),
+      service: this.#routing,
       advisor: new RouteAdvisor(),
       location: this.#location,
       animator,
@@ -104,7 +142,7 @@ export class App {
         sidebar: this.#sidebar,
         notice: this.#notice,
         styles: new MapStyleService(this.#environment),
-        preferences: new PreferencesService(),
+        preferences: this.#preferences,
         traffic,
         places,
       }),
@@ -119,7 +157,7 @@ export class App {
         panel: this.#directions,
         service: new JeepneyService(this.#environment),
         planner: new CommutePlanner(),
-        traffic: trafficService,
+        traffic: this.#traffic,
         trips: routes,
       }),
       // Last, so its cover is drawn over everything else.

@@ -1,4 +1,4 @@
-import { TomTomQuery } from '../enums/index.js'
+import { TomTomQuery, TomTomVersion } from '../enums/index.js'
 import { Place } from '../models/Place.js'
 import { TomTomClient } from './common/TomTomClient.js'
 
@@ -6,7 +6,7 @@ export class SearchService extends TomTomClient {
   #url
 
   constructor({ tomTomKey, searchUrl }) {
-    super(tomTomKey)
+    super(tomTomKey, TomTomVersion.SEARCH)
     this.#url = searchUrl
   }
 

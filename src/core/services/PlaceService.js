@@ -1,4 +1,4 @@
-import { PlaceRule, TomTomQuery } from '../enums/index.js'
+import { PlaceRule, TomTomQuery, TomTomVersion } from '../enums/index.js'
 import { Place } from '../models/Place.js'
 import { TomTomClient } from './common/TomTomClient.js'
 
@@ -8,7 +8,7 @@ export class PlaceService extends TomTomClient {
   #nearbyUrl
 
   constructor({ tomTomKey, poiUrl, nearbyUrl }) {
-    super(tomTomKey)
+    super(tomTomKey, TomTomVersion.SEARCH)
     this.#poiUrl = poiUrl
     this.#nearbyUrl = nearbyUrl
   }

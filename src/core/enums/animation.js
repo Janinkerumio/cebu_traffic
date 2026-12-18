@@ -20,7 +20,7 @@ export const PanelAnimation = Object.freeze({
   EASING: 'cubic-bezier(0.2, 0, 0, 1)',
 })
 
-// Upper limits of traffic_level: current speed as a share of free-flow speed.
+// Upper limits of relative_speed: current speed as a share of free-flow speed.
 export const FlowColor = Object.freeze([
   { maxLevel: 0.25, rgb: [185, 28, 28] },
   { maxLevel: 0.5, rgb: [234, 88, 12] },

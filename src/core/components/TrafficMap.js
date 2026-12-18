@@ -20,7 +20,14 @@ setWorkerUrl(workerUrl)
 export class TrafficMap extends Component {
   #type = null
   #instance = null
-  #locationMarker = new Marker({ element: new LocationDot().element })
+  #locationDot = new LocationDot()
+  // Turns with the map, so its arrow points along the road whichever way the map faces.
+  #locationMarker = new Marker({
+    element: this.#locationDot.element,
+    rotationAlignment: 'map',
+    pitchAlignment: 'viewport', // upright, not squashed flat when the map tilts
+  })
+  #isTilted = false
   #destinationMarker = new Marker({ color: Color.DESTINATION })
   #pin = new Marker({ color: Color.PIN })
   #startMarker = new Marker({ element: new StartDot().element, draggable: true })
@@ -80,7 +87,13 @@ export class TrafficMap extends Component {
   }
 
   setTilted(isTilted) {
-    this.#instance.easeTo({ pitch: isTilted ? MapDefaults.BUILDINGS_PITCH : 0 })
+    this.#isTilted = isTilted
+    this.#instance.easeTo({ pitch: this.#restPitch })
+  }
+
+  // The tilt when not driving: only for 3D buildings.
+  get #restPitch() {
+    return this.#isTilted ? MapDefaults.BUILDINGS_PITCH : 0
   }
 
   showPin(position) {
@@ -93,6 +106,12 @@ export class TrafficMap extends Component {
 
   showLocation(position) {
     this.#locationMarker.setLngLat(position).addTo(this.#instance)
+  }
+
+  // Points the location dot's arrow, in degrees from north. null shows the plain dot.
+  showHeading(heading) {
+    this.#locationDot.showHeading(heading !== null)
+    this.#locationMarker.setRotation(heading ?? 0)
   }
 
   showDestination(position) {
@@ -157,30 +176,49 @@ export class TrafficMap extends Component {
     this.#destinationMarker.remove()
   }
 
-  // The panels that float over the map: one at the bottom (or left), one at the top.
+  // The panels that float over the map: those at the bottom (or left), and those at the top.
+  // Only the ones showing count.
   setPanels({ bottom, top }) {
     this.#panels = { bottom, top }
-    // On small screens the bottom panel sits where the map's buttons and credits are.
+    // On small screens the bottom panels sit where the map's buttons and credits are.
     const observer = new ResizeObserver(() => {
-      this.element.style.setProperty('--covered-bottom', `${this.#coverOf(bottom).bottom}px`)
+      this.element.style.setProperty('--covered-bottom', `${this.#coverOfAll(bottom).bottom}px`)
     })
-    observer.observe(bottom)
+    bottom.forEach((panel) => observer.observe(panel))
     observer.observe(this.element)
   }
 
   // Centres on the part of the map that the panels don't cover.
-  centerOn(position) {
-    const { top, left, bottom } = this.#coverage
-    this.#instance.flyTo({
+  // camera: { zoom, bearing, pitch }, each optional.
+  centerOn(position, { zoom = MapDefaults.LOCATION_ZOOM, ...camera } = {}) {
+    this.#instance.flyTo({ center: position, zoom, ...camera, offset: this.#centerOffset() })
+  }
+
+  // Keeps a moving position in view, such as the driver's, without the long fly animation.
+  // lowerShare moves it below the middle of the free map, leaving more room ahead.
+  follow(position, { zoom, bearing, pitch, duration, lowerShare = 0 }) {
+    this.#instance.easeTo({
       center: position,
-      zoom: MapDefaults.LOCATION_ZOOM,
-      offset: [left / 2, (top - bottom) / 2],
+      zoom,
+      bearing,
+      pitch,
+      duration,
+      easing: (share) => share, // steady, so one move runs on into the next
+      offset: this.#centerOffset(lowerShare),
     })
+  }
+
+  #centerOffset(lowerShare = 0) {
+    const { top, left, bottom, room } = this.#coverage
+    return [left / 2, (top - bottom) / 2 + room * lowerShare]
   }
 
   // Shows all the coordinates in the part of the map that the panels don't cover.
   fitTo(coordinates) {
+    // North up, and level unless 3D buildings tilt it, such as after driving.
     this.#instance.fitBounds(this.#boundsOf(coordinates), {
+      bearing: 0,
+      pitch: this.#restPitch,
       padding: this.#padding(),
       maxZoom: MapDefaults.MAX_FIT_ZOOM,
     })
@@ -232,12 +270,22 @@ export class TrafficMap extends Component {
   // How much of each side the panels cover, and the height left between them.
   // On small screens the credits take two lines above the bottom panel.
   get #coverage() {
-    const bottomPanel = this.#coverOf(this.#panels.bottom)
-    const topPanel = this.#coverOf(this.#panels.top)
+    const bottomPanel = this.#coverOfAll(this.#panels.bottom)
+    const topPanel = this.#coverOfAll(this.#panels.top)
     const bottom = bottomPanel.bottom > 0 ? bottomPanel.bottom + MapDefaults.CREDITS_HEIGHT : 0
     const top = topPanel.top
     const left = Math.max(bottomPanel.left, topPanel.left)
     return { top, left, bottom, room: this.element.clientHeight - top - bottom }
+  }
+
+  // The most that any of the panels covers on each side.
+  #coverOfAll(panels = []) {
+    const covers = panels.map((panel) => this.#coverOf(panel))
+    return {
+      top: Math.max(0, ...covers.map(({ top }) => top)),
+      left: Math.max(0, ...covers.map(({ left }) => left)),
+      bottom: Math.max(0, ...covers.map(({ bottom }) => bottom)),
+    }
   }
 
   // A narrow panel with room for the map beside it covers the left of the map.

@@ -6,7 +6,7 @@ import { PulseTrack } from './common/PulseTrack.js'
 export class TrafficRoad {
   #level
 
-  constructor(path, { traffic_level: level }) {
+  constructor(path, { relative_speed: level }) {
     this.path = path
     this.#level = level
   }

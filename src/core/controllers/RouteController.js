@@ -4,7 +4,8 @@ import { RouteLayer } from '../layers/RouteLayer.js'
 import { Format } from '../utils/Format.js'
 
 // Suggests routes to the chosen destination, from the current location or a chosen start.
-// Announces each trip and its routes, for the commute suggestions.
+// Announces each trip and its routes, for the commute suggestions. With a Start button,
+// announces ROUTE_START { route, isLive } for a version that guides the drive.
 export class RouteController extends EventTarget {
   #map
   #panel
@@ -60,6 +61,7 @@ export class RouteController extends EventTarget {
     search.addEventListener(AppEvent.PLACE_CLEAR, () => this.#clear())
     routes.addEventListener(AppEvent.ROUTE_SELECT, ({ detail }) => this.#select(detail))
     routes.addEventListener(AppEvent.ROUTES_REFRESH, () => this.#findRoutes())
+    routes.addEventListener(AppEvent.ROUTE_START, () => this.#startRoute())
     modes.addEventListener(AppEvent.MODE_CHANGE, ({ detail }) => this.#setActive(detail === TravelMode.DRIVE))
 
     this.#location.addEventListener(AppEvent.LOCATION_CHANGE, ({ detail }) => {
@@ -163,11 +165,58 @@ export class RouteController extends EventTarget {
     if (this.#selected) this.#fitRoutes()
   }
 
+  // The place the routes go to, or null.
+  get destination() {
+    return this.#destination
+  }
+
+  // Only the chosen route stays on the map while it is driven. isLive: the trip starts
+  // from the driver's location, so their position can follow it.
+  #startRoute() {
+    if (!this.#selected) return
+    this.#layer.show([this.#selected], this.#selected)
+    this.#announce(AppEvent.ROUTE_START, { route: this.#selected, isLive: !this.#start })
+  }
+
+  // Shows another route beside the chosen one, such as a faster one on offer. null hides it.
+  showAlongside(route) {
+    if (!this.#selected) return
+    this.#layer.show(route ? [this.#selected, route] : [this.#selected], this.#selected)
+  }
+
+  // All the routes again, such as after driving.
+  showAllRoutes() {
+    if (!this.#recommendation) return
+    this.#layer.show(this.#recommendation.routes, this.#selected)
+    this.#fitRoutes()
+  }
+
+  // Takes new routes in place of the old ones, such as from where a driver went off the
+  // route, and shows only the best. Gives that best route.
+  replaceRoutes(routes) {
+    const recommendation = this.#advisor.recommend(routes)
+    const { best } = recommendation
+    this.#recommendation = recommendation
+    this.#selected = best
+    this.#panel.routes.show(recommendation)
+    this.#panel.routes.select(best)
+    this.#panel.modes.showTime(TravelMode.DRIVE, Format.duration(best.travelSeconds))
+    this.#layer.show([best], best)
+    this.#animation.show(best)
+    this.#incidents.setRoute(best)
+    return best
+  }
+
   #announce(type, detail) {
     this.dispatchEvent(new CustomEvent(type, { detail }))
   }
 
   #select(route) {
+    // A route shown alongside is not one of these routes: whoever showed it decides.
+    if (!this.#recommendation.routes.includes(route)) {
+      this.#announce(AppEvent.ALONGSIDE_SELECT, route)
+      return
+    }
     this.#selected = route
     this.#panel.routes.select(route)
     this.#layer.show(this.#recommendation.routes, route)

@@ -22,6 +22,8 @@ export const AppEvent = Object.freeze({
   CLOSE: 'close',
   LOCATION_CHANGE: 'location-change',
   LOCATION_ERROR: 'location-error',
+  ALONGSIDE_SELECT: 'alongside-select', // a route from showAlongside was tapped on the map
+  ROUTE_START: 'route-start', // the Start button under the drive routes, where a version has it
 })
 
 export const Key = Object.freeze({

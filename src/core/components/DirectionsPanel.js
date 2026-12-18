@@ -34,7 +34,7 @@ export class DirectionsPanel extends Component {
     return `
       <section
         aria-label="Directions"
-        class="group/panel fixed inset-x-3 bottom-3 z-10 flex max-h-[50dvh] flex-col rounded-xl bg-white p-4 shadow-lg md:right-auto md:bottom-9 md:max-h-[60dvh] md:w-96 lg:left-[calc(var(--sidebar-width)+0.75rem)] lg:transition-[left] lg:duration-200 motion-reduce:transition-none lg:w-80 xl:w-96 max-md:[#app:has([data-place-card]:not([hidden]))_&]:invisible"
+        class="group/panel fixed inset-x-3 bottom-3 z-10 flex max-h-[50dvh] flex-col rounded-xl bg-white p-4 shadow-lg md:right-auto md:bottom-9 md:max-h-[60dvh] md:w-96 lg:left-[calc(var(--sidebar-width)+0.75rem)] lg:transition-[left] lg:duration-200 motion-reduce:transition-none lg:w-80 xl:w-96 max-md:[#app:has([data-place-card]:not([hidden]))_&]:invisible [#app:has([data-full-view]:not([hidden]))_&]:hidden"
       >
         <!-- The accordion header: folds everything below it away. -->
         <button

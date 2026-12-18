@@ -16,7 +16,7 @@ export class Geo {
     if (line.length === 1) return Geo.distance(point, line[0])
     const distances = line
       .slice(1)
-      .map((end, index) => Geo.distance(point, Geo.#closestPoint(point, line[index], end)))
+      .map((end, index) => Geo.distance(point, Geo.closestPoint(point, line[index], end)))
     return Math.min(...distances)
   }
 
@@ -71,7 +71,8 @@ export class Geo {
     return tiles
   }
 
-  static #closestPoint([lon, lat], [lonA, latA], [lonB, latB]) {
+  // The point on the segment from A to B nearest to a point.
+  static closestPoint([lon, lat], [lonA, latA], [lonB, latB]) {
     // A degree of longitude is shorter than a degree of latitude.
     const scale = Math.cos(toRadians(lat)) ** 2
     const [dx, dy] = [lonB - lonA, latB - latA]

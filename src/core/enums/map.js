@@ -26,6 +26,9 @@ export const MapEvent = Object.freeze({
   CLICK: 'click',
   MOUSE_ENTER: 'mouseenter',
   MOUSE_LEAVE: 'mouseleave',
+  DRAG_START: 'dragstart',
+  ROTATE_START: 'rotatestart',
+  PITCH_START: 'pitchstart',
   DRAG_END: 'dragend',
 })
 

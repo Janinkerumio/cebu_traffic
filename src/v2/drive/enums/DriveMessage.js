@@ -1,0 +1,40 @@
+export const DriveMessage = Object.freeze({
+  OFF_ROUTE: "You're off the route. Head back to the blue line.",
+  ARRIVED: 'You have arrived',
+  REROUTING: 'Off the route. Finding a new route…',
+  HEADING_UP: 'Map faces the way ahead. Switch to north up',
+  NORTH_UP: 'Map faces north. Switch to the way ahead',
+  NO_STEPS: 'No turn-by-turn steps for this route.',
+  FASTER_ROUTE: 'Faster route found',
+  TRAFFIC_CHECKED: 'Traffic checked',
+  SPEED_LIMIT: 'Speed limit',
+  KMH: 'km/h',
+  YOUR_SPEED: 'Your speed',
+  SAY_AHEAD: 'ahead',
+  AHEAD: 'ahead',
+  SAY_AHEAD_IN: 'ahead, in', // "Road closed ahead, in 800 metres."
+  SAY_ABOUT: 'About',
+  SAY_DELAY: 'delay',
+  // "Use the left lane", "Use the 2 right lanes"
+  USE_THE: 'Use the',
+  LANE_LEFT: 'left',
+  LANE_RIGHT: 'right',
+  LANE_MIDDLE: 'middle',
+  LANE: 'lane',
+  LANES: 'lanes',
+  SCREEN_MAY_SLEEP: "Your screen may turn off. Keep it on to see and hear the directions.",
+  // Spoken, and the voice button's labels.
+  SAY_IN: 'In', // "In 400 metres, turn right"
+  SAY_THEN: 'then', // "Turn right, then turn left"
+  SAY_METRES: 'metres',
+  SAY_KILOMETRES: 'kilometres',
+  SAY_DESTINATION_AHEAD: 'your destination is ahead',
+  SAY_REROUTING: 'Off the route. Finding a new route.',
+  SAY_NEW_ROUTE: 'New route.',
+  SAY_FASTER_ROUTE: 'Faster route found,',
+  SAY_SOONER: 'sooner. Tap Switch to take it.',
+  SAY_MINUTE: 'minute',
+  VOICE_ALL: 'Voice: all prompts. Switch to turns only',
+  VOICE_TURNS: 'Voice: turns only. Switch to voice off',
+  VOICE_OFF: 'Voice off. Switch to all prompts',
+})

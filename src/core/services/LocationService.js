@@ -12,7 +12,9 @@ export class LocationService extends EventTarget {
     this.#region = region
   }
 
-  // { position: [longitude, latitude], accuracy: meters }, or null until found.
+  // { position: [longitude, latitude], accuracy: meters, heading: degrees from north or null,
+  // speed: meters per second or null, time: when it was measured in ms }, or null until
+  // found. Heading and speed are only known on some devices, and heading only while moving.
   get current() {
     return this.#current
   }
@@ -23,7 +25,7 @@ export class LocationService extends EventTarget {
       return
     }
     navigator.geolocation.watchPosition(
-      async ({ coords }) => {
+      async ({ coords, timestamp }) => {
         const position = [coords.longitude, coords.latitude]
         // The outline decides, not Cebu's rectangle, which takes in part of Bohol.
         await this.#region.load().catch((error) => console.error(error))
@@ -32,7 +34,9 @@ export class LocationService extends EventTarget {
           this.#fail(Message.LOCATION_OUTSIDE)
           return
         }
-        this.#current = { position, accuracy: coords.accuracy }
+        const heading = Number.isFinite(coords.heading) ? coords.heading : null
+        const speed = Number.isFinite(coords.speed) ? coords.speed : null
+        this.#current = { position, accuracy: coords.accuracy, heading, speed, time: timestamp }
         this.dispatchEvent(new CustomEvent(AppEvent.LOCATION_CHANGE, { detail: this.#current }))
       },
       (error) => {
