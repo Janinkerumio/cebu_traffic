@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* MapLibre sets its own font on the map, which popups and credits would inherit. */
+#app .maplibregl-map {
+  font-family: var(--font-sans);
+}
+
+/* TrafficMap sets this to the height of the panel on small screens. */
+#app .maplibregl-ctrl-bottom-right {
+  bottom: var(--covered-bottom, 0);
+}
+
+/* The room the sidebar takes beside the map. On small screens it covers the map instead. */
+#app {
+  --sidebar-width: 0rem;
+}
+
+@media (width >= 64rem) {
+  #app:has(> [data-menu][data-open]) {
+    --sidebar-width: 16rem;
+  }
+}
+
+/* Phones: everything sized in rem, text and spacing alike, is one eighth smaller. */
+@media (width < 48rem) {
+  html {
+    font-size: 87.5%;
+  }
+}
+
+/* The zoom and compass buttons: larger than MapLibre's 29px, so they are easy to see and tap. */
+#app .maplibregl-ctrl-group {
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1), 0 0 0 1px rgb(15 23 42 / 0.1);
+}
+
+#app .maplibregl-ctrl-group button {
+  width: 3rem;
+  height: 3rem;
+}
+
+#app .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  background-size: 2.5rem;
+}
+
+#app .maplibregl-ctrl-group button:first-child {
+  border-radius: 0.75rem 0.75rem 0 0;
+}
+
+#app .maplibregl-ctrl-group button:last-child {
+  border-radius: 0 0 0.75rem 0.75rem;
+}
