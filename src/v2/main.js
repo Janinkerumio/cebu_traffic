@@ -3,8 +3,10 @@ import { App } from '../core/App.js'
 import { Environment } from '../core/config/Environment.js'
 import { DriveMode } from './drive/DriveMode.js'
 import { TruckBan } from './truck/TruckBan.js'
+import { inject } from '@vercel/analytics'
 
 // Version 2, at /v2/: version 1 plus drive mode and the truck ban.
+inject()
 const { holidaysUrl } = new Environment()
 const drive = new DriveMode()
 new App(document.querySelector('#app'), {
