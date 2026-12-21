@@ -30,6 +30,15 @@ export class Environment {
     return this.#values.VITE_HOLIDAYS_URL ?? ''
   }
 
+  // Optional: free OpenStreetMap search, used when TomTom search isn't working.
+  get photonSearchUrl() {
+    return this.#values.VITE_PHOTON_SEARCH_URL ?? ''
+  }
+
+  get photonReverseUrl() {
+    return this.#values.VITE_PHOTON_REVERSE_URL ?? ''
+  }
+
   get tomTomKey() {
     return this.#values.VITE_TOMTOM_KEY
   }

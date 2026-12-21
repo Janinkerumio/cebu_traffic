@@ -27,3 +27,12 @@ export const FlowColor = Object.freeze([
   { maxLevel: 0.75, rgb: [234, 160, 8] },
   { maxLevel: Infinity, rgb: [22, 140, 60] },
 ])
+
+// Traffic lines drawn from vector tiles when the picture tiles aren't working.
+export const FlowLine = Object.freeze({
+  // [zoom, width in pixels] pairs: thin when far out, thicker up close.
+  WIDTHS: Object.freeze([10, 1.5, 14, 3, 18, 7]),
+  // Pushes each direction to its own side of the road.
+  OFFSETS: Object.freeze([10, 0.5, 14, 1.5, 18, 4]),
+  OPACITY: 0.85,
+})

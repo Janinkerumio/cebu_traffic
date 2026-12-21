@@ -71,6 +71,7 @@ export const Visibility = Object.freeze({
 export const SourceType = Object.freeze({
   RASTER: 'raster',
   GEOJSON: 'geojson',
+  VECTOR: 'vector',
 })
 
 export const LayerType = Object.freeze({

@@ -49,6 +49,12 @@
 ### Messages
 - Errors are explained in plain words, such as "Search isn't working right now. Please try again in a moment.", or with a note to check the connection when offline. Technical details (TomTom status, missing `.env` values) go only to the browser console.
 
+### Backup providers
+- When TomTom search or place details fail (for example, when credits run out), the app uses Photon, a free OpenStreetMap search, instead. Photon has addresses but no phone numbers or websites.
+- A provider that fails is skipped for 10 minutes, then tried first again, so TomTom comes back by itself once its credits return.
+- When TomTom's traffic picture tiles fail, the map draws the same speed colours from TomTom's vector traffic tiles.
+- New optional `.env` values: `VITE_PHOTON_SEARCH_URL` and `VITE_PHOTON_REVERSE_URL`.
+
 ### Fixed
 - Pressing Enter in a search box with nothing highlighted chose "Choose on map" instead of the first place found.
 

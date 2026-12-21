@@ -30,6 +30,12 @@ export class TrafficService extends TomTomClient {
     })
   }
 
+  // The same colours drawn by the map itself, from TomTom's vector tiles: used when the
+  // picture tiles aren't working.
+  getFlowVectorUrl() {
+    return this.buildUrl(this.#flowVectorUrl, { t: this.#period })
+  }
+
   // Metro Cebu's main roads as lines, with their current speeds. maxAgeMs lets callers
   // share the last download instead of fetching the tiles again.
   async fetchRoads({ maxAgeMs = 0 } = {}) {

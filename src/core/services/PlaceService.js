@@ -1,18 +1,21 @@
-import { PlaceRule, TomTomQuery, TomTomVersion } from '../enums/index.js'
-import { Place } from '../models/Place.js'
+import { PlaceRule, TomTomQuery } from '../enums/index.js'
 import { RecentCache } from '../utils/RecentCache.js'
-import { TomTomClient } from './common/TomTomClient.js'
+import { FallbackChain } from './common/FallbackChain.js'
+import { PhotonPlaces } from './PlaceService/PhotonPlaces.js'
+import { TomTomPlaces } from './PlaceService/TomTomPlaces.js'
 
-// Finds addresses and contact details for places clicked on the map.
-export class PlaceService extends TomTomClient {
-  #poiUrl
-  #nearbyUrl
+// Finds addresses and contact details for places clicked on the map: TomTom first,
+// then Photon when TomTom isn't working.
+export class PlaceService {
+  #providers
   #recent = new RecentCache(TomTomQuery.CACHE_LIMIT) // 'name|position' → details
 
-  constructor({ tomTomKey, poiUrl, nearbyUrl }) {
-    super(tomTomKey, TomTomVersion.SEARCH)
-    this.#poiUrl = poiUrl
-    this.#nearbyUrl = nearbyUrl
+  constructor(environment) {
+    const providers = [new TomTomPlaces(environment)]
+    if (environment.photonSearchUrl && environment.photonReverseUrl) {
+      providers.push(new PhotonPlaces(environment))
+    }
+    this.#providers = new FallbackChain(providers)
   }
 
   // Returns a place with more details, or the same place when nothing is listed nearby.
@@ -27,11 +30,13 @@ export class PlaceService extends TomTomClient {
     return place.withDetails(this.#recent.get(key))
   }
 
-  // The map and TomTom are separate databases, so only accept the same name close by.
-  // TomTom often adds a branch: "Mazda Cebu" is listed as "Mazda Cebu Mabolo Branch".
+  // The map and the listings are separate databases, so only accept the same name close by.
+  // Listings often add a branch: "Mazda Cebu" is listed as "Mazda Cebu Mabolo Branch".
   async #findListing({ name, position }, signal) {
-    const url = `${this.#poiUrl}/${encodeURIComponent(name)}.json`
-    const places = await this.#fetchPlaces(url, position, PlaceRule.SAME_PLACE_METERS, signal)
+    const places = await this.#providers.run(
+      (provider) => provider.findByName(name, position, PlaceRule.SAME_PLACE_METERS, signal),
+      signal,
+    )
     const wanted = this.#simplify(name)
     const sameName = places.find((place) => this.#simplify(place.name) === wanted)
     const [branch] = places
@@ -42,22 +47,11 @@ export class PlaceService extends TomTomClient {
   }
 
   async #findNearest(position, signal) {
-    const [nearest] = await this.#fetchPlaces(
-      this.#nearbyUrl,
-      position,
-      PlaceRule.NEARBY_METERS,
+    const [nearest] = await this.#providers.run(
+      (provider) => provider.findNearby(position, PlaceRule.NEARBY_METERS, signal),
       signal,
     )
     return nearest
-  }
-
-  async #fetchPlaces(url, [lon, lat], radius, signal) {
-    const { results = [] } = await this.fetchJson(
-      url,
-      { lat, lon, radius, limit: PlaceRule.LIMIT, language: TomTomQuery.LANGUAGE },
-      signal,
-    )
-    return results.map((result) => new Place(result))
   }
 
   // Ignores capitals, accents and punctuation: "Bo's Coffee" equals "BOS COFFEE".
