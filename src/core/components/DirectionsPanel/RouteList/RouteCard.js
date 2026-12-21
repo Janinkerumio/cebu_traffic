@@ -41,8 +41,9 @@ export class RouteCard extends Component {
     this.find('[data-details]').textContent =
       `${Format.distance(distance)} · arrive ${Format.time(arrivalTime)}`
     this.find('[data-dot]').classList.add(trafficLevel.dotClass)
-    this.find('[data-traffic]').textContent =
-      `${trafficLevel.label} · ${Format.duration(delaySeconds)} lost`
+    this.find('[data-traffic]').textContent = this.#route.hasLiveTraffic
+      ? `${trafficLevel.label} · ${Format.duration(delaySeconds)} lost`
+      : trafficLevel.label
     this.find('[data-heading]').append(...this.#badges.map((text) => this.#createBadge(text)))
   }
 

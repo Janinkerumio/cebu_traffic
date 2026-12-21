@@ -1,4 +1,4 @@
-import { Time } from '../enums/index.js'
+import { Message, Time } from '../enums/index.js'
 import { Format } from '../utils/Format.js'
 
 // The routes to show, with the suggested one first and the reason for choosing it.
@@ -10,6 +10,7 @@ export class Recommendation {
   }
 
   get reason() {
+    if (!this.best.hasLiveTraffic) return Message.ROUTES_WITHOUT_TRAFFIC
     if (this.routes.length === 1) return 'This is the only route found right now.'
     if (this.best === this.fastest) return 'Fastest route. No lighter route is worth the extra time right now.'
 

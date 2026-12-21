@@ -53,7 +53,10 @@
 - When TomTom search or place details fail (for example, when credits run out), the app uses Photon, a free OpenStreetMap search, instead. Photon has addresses but no phone numbers or websites.
 - A provider that fails is skipped for 10 minutes, then tried first again, so TomTom comes back by itself once its credits return.
 - When TomTom's traffic picture tiles fail, the map draws the same speed colours from TomTom's vector traffic tiles.
-- New optional `.env` values: `VITE_PHOTON_SEARCH_URL` and `VITE_PHOTON_REVERSE_URL`.
+- When TomTom refuses satellite tiles, the satellite map says "Satellite photos aren't available right now. Try another map type." Mapbox satellite was tried and removed: Mapbox needs a paid licence for driving apps.
+- When TomTom routing fails, routes come from openrouteservice (free OpenStreetMap routing, needs a free key). These routes know the roads but not today's traffic: cards say "Traffic unknown", and the panel says "Live traffic isn't available right now, so these times are for normal driving." Drive mode guides on them turn by turn, without lanes or speed limits. Live faster-route checks while driving stay TomTom-only.
+- Mapbox Directions was considered and not used: Mapbox needs a paid licence for driving apps.
+- New optional `.env` values: `VITE_PHOTON_SEARCH_URL`, `VITE_PHOTON_REVERSE_URL`, `VITE_ORS_DIRECTIONS_URL` and `VITE_ORS_KEY`.
 
 ### Fixed
 - Pressing Enter in a search box with nothing highlighted chose "Choose on map" instead of the first place found.

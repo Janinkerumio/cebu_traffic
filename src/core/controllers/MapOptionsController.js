@@ -1,6 +1,6 @@
-import { AppEvent, MapOption, Message } from '../enums/index.js'
+import { AppEvent, MapEvent, MapOption, Message, REFUSED_STATUSES } from '../enums/index.js'
 import { BuildingLayer } from '../layers/BuildingLayer.js'
-import { MAP_TYPES } from '../models/MapType.js'
+import { MAP_TYPES, SatelliteMapType } from '../models/MapType.js'
 
 // Applies the choices in the sidebar to the map, and remembers them.
 export class MapOptionsController {
@@ -14,6 +14,7 @@ export class MapOptionsController {
   #setters
   #places
   #requestedType
+  #isSatelliteRefused = false
 
   constructor({ map, sidebar, header, notice, styles, preferences, traffic, places }) {
     this.#map = map
@@ -47,7 +48,17 @@ export class MapOptionsController {
       this.#places.hideCategories(detail)
       this.#preferences.update({ hiddenCategories: detail })
     })
+    this.#map.instance.on(MapEvent.ERROR, (event) => this.#handleSatelliteError(event))
     this.#setType(mapType)
+  }
+
+  // Every refused photo tile reports, so the notice is shown once per map load.
+  #handleSatelliteError({ sourceId, error }) {
+    if (sourceId !== SatelliteMapType.SOURCE || !REFUSED_STATUSES.includes(error?.status)) return
+    if (this.#isSatelliteRefused) return
+    this.#isSatelliteRefused = true
+    console.error(error)
+    this.#notice.show(Message.SATELLITE_UNAVAILABLE)
   }
 
   #handleMenuChange({ hadFocus }) {
@@ -66,6 +77,7 @@ export class MapOptionsController {
   async #setType(id) {
     const type = MAP_TYPES.find((candidate) => candidate.id === id) ?? MAP_TYPES[0]
     this.#requestedType = type
+    this.#isSatelliteRefused = false
     try {
       const style = await this.#styles.load(type)
       // Another type may have been picked while this one was loading.

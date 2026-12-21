@@ -10,6 +10,7 @@ export const Message = Object.freeze({
   ROUTES_UNAVAILABLE: "We couldn't get routes right now. Please try again in a moment.",
   NO_PLACES: 'No places found in Cebu. Try another name.',
   NO_ROUTE: 'No road connects these places. Try a spot closer to a road.',
+  ROUTES_WITHOUT_TRAFFIC: "Live traffic isn't available right now, so these times are for normal driving.",
   FINDING_ROUTES: 'Comparing routes…',
   WAITING_FOR_LOCATION: 'Waiting for your location. You can also choose a starting point.',
   LOCATION_FOUND: 'Your location',
@@ -36,6 +37,7 @@ export const Message = Object.freeze({
   CHOOSE_DESTINATION_DETAIL: 'Tap a spot on the map to go to',
   CHOOSE_DESTINATION_HINT: 'Tap the map to set your destination',
   MAP_UNAVAILABLE: "Couldn't load this map type. Check your connection and try again.",
+  SATELLITE_UNAVAILABLE: "Satellite photos aren't available right now. Try another map type.",
   SATELLITE_ATTRIBUTION: 'Imagery © TomTom',
   TRAFFIC_ATTRIBUTION: 'Traffic © TomTom',
 })

@@ -45,7 +45,7 @@ export class DefaultMapType extends MapType {
 
 // Photos with street and place names on top.
 export class SatelliteMapType extends MapType {
-  static #SOURCE = 'satellite'
+  static SOURCE = 'satellite'
 
   createStyle(style, { satelliteUrl }) {
     const base = super.createStyle(style)
@@ -64,7 +64,7 @@ export class SatelliteMapType extends MapType {
       ...base,
       sources: {
         ...base.sources,
-        [SatelliteMapType.#SOURCE]: {
+        [SatelliteMapType.SOURCE]: {
           type: 'raster',
           tiles: [satelliteUrl],
           tileSize: 256,
@@ -73,7 +73,7 @@ export class SatelliteMapType extends MapType {
         },
       },
       layers: [
-        { id: 'satellite', type: LayerType.RASTER, source: SatelliteMapType.#SOURCE },
+        { id: 'satellite', type: LayerType.RASTER, source: SatelliteMapType.SOURCE },
         ...labels,
       ],
     }

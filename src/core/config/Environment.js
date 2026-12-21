@@ -39,6 +39,15 @@ export class Environment {
     return this.#values.VITE_PHOTON_REVERSE_URL ?? ''
   }
 
+  // Optional: openrouteservice routes (no live traffic), used when TomTom routing fails.
+  get orsDirectionsUrl() {
+    return this.#values.VITE_ORS_DIRECTIONS_URL ?? ''
+  }
+
+  get orsKey() {
+    return this.#values.VITE_ORS_KEY ?? ''
+  }
+
   get tomTomKey() {
     return this.#values.VITE_TOMTOM_KEY
   }
