@@ -70,7 +70,8 @@ export class App {
     const { missing } = this.#environment
     if (missing.length > 0) {
       this.#setPanels()
-      this.#notice.show(`${Message.MISSING_ENV} ${missing.join(', ')}`)
+      console.error(`Missing from .env: ${missing.join(', ')}`)
+      this.#notice.show(Message.APP_UNAVAILABLE)
       return
     }
     const controllers = this.#createControllers()

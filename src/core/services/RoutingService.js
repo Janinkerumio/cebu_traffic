@@ -1,5 +1,6 @@
 import { HttpStatus, Message, RouteQuery, TomTomQuery, TomTomVersion } from '../enums/index.js'
 import { Route } from '../models/Route.js'
+import { UserError } from '../utils/UserError.js'
 import { TomTomClient } from './common/TomTomClient.js'
 
 export class RoutingService extends TomTomClient {
@@ -75,7 +76,7 @@ export class RoutingService extends TomTomClient {
   #explain(error) {
     // TomTom answers 400 when no road connects the two places.
     if (error.status === HttpStatus.BAD_REQUEST) {
-      throw new Error(Message.NO_ROUTE, { cause: error })
+      throw new UserError(Message.NO_ROUTE, { cause: error })
     }
     throw error
   }

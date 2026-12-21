@@ -113,7 +113,8 @@ export class DriveController {
 
   async #loadIncidents() {
     try {
-      const incidents = await this.#traffic.fetchIncidents()
+      // The map downloads them too: share its download if it's recent.
+      const incidents = await this.#traffic.fetchIncidents({ maxAgeMs: Time.REFRESH_MS })
       if (this.#guide.isLive) this.#guide.setIncidents(incidents)
     } catch (error) {
       // The drive carries on without them until the next try.

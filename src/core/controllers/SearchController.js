@@ -1,4 +1,5 @@
 import { AppEvent, MapDefaults, Message } from '../enums/index.js'
+import { UserError } from '../utils/UserError.js'
 
 // Turns what is typed in the search box into place suggestions.
 export class SearchController {
@@ -38,9 +39,8 @@ export class SearchController {
       this.#search.showMessage(places.length === 0 ? Message.NO_PLACES : '')
     } catch (error) {
       if (signal.aborted) return
-      console.error(error)
       this.#search.showPlaces([])
-      this.#search.showMessage(`${Message.SEARCH_UNAVAILABLE} ${error.message}`)
+      this.#search.showMessage(UserError.messageFor(error, Message.SEARCH_UNAVAILABLE))
     }
   }
 }

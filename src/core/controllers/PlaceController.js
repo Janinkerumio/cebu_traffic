@@ -1,4 +1,5 @@
 import { AppEvent, LayerId, MapEvent, Message, PlaceCategory, PlaceRule } from '../enums/index.js'
+import { UserError } from '../utils/UserError.js'
 import { PlaceLayer } from '../layers/PlaceLayer.js'
 import { MapPlace } from '../models/MapPlace.js'
 
@@ -93,8 +94,7 @@ export class PlaceController {
       if (!signal.aborted) this.#card.show(detailed)
     } catch (error) {
       if (signal.aborted) return
-      console.error(error)
-      this.#card.show(place, `${Message.DETAILS_UNAVAILABLE} ${error.message}`)
+      this.#card.show(place, UserError.messageFor(error, Message.DETAILS_UNAVAILABLE))
     }
   }
 

@@ -1,4 +1,6 @@
-import { HttpStatus, Message } from '../../enums/index.js'
+import { HttpStatus, TomTomProblem } from '../../enums/index.js'
+
+// A failed TomTom request. Its message is for developers, in the console.
 
 export class TomTomError extends Error {
   constructor(status) {
@@ -11,11 +13,11 @@ export class TomTomError extends Error {
     switch (status) {
       case HttpStatus.UNAUTHORIZED:
       case HttpStatus.FORBIDDEN:
-        return Message.KEY_REJECTED
+        return TomTomProblem.KEY_REJECTED
       case HttpStatus.TOO_MANY_REQUESTS:
-        return Message.LIMIT_REACHED
+        return TomTomProblem.LIMIT_REACHED
       default:
-        return Message.UNREACHABLE
+        return TomTomProblem.UNREACHABLE
     }
   }
 }

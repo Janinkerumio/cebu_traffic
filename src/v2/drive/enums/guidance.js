@@ -16,7 +16,7 @@ export const GuidanceRule = Object.freeze({
   REROUTE_GAP_MS: 15000,
   // While driving, the route is checked against live traffic this often: for the arrival
   // time, and for a faster route.
-  RECHECK_MS: 2 * 60 * 1000,
+  RECHECK_MS: 3 * 60 * 1000, // each check costs a TomTom routing request
   // A faster route is offered when it saves at least this much, and this share of the time left.
   OFFER_MIN_SAVING_SECONDS: 2 * 60,
   OFFER_MIN_SAVING_SHARE: 0.1,

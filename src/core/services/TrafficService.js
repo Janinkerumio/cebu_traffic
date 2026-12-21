@@ -1,6 +1,6 @@
 import { VectorTile } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
-import { TomTomHeader, TomTomQuery, TomTomVersion } from '../enums/index.js'
+import { Time, TomTomHeader, TomTomQuery, TomTomVersion } from '../enums/index.js'
 import { Incident } from '../models/Incident.js'
 import { TrafficRoad } from '../models/TrafficRoad.js'
 import { Geo } from '../utils/Geo.js'
@@ -11,6 +11,7 @@ export class TrafficService extends TomTomClient {
   #flowVectorUrl
   #incidentsUrl
   #roads = null // the last download: { time, promise }
+  #incidents = null // the last download: { time, promise }
 
   constructor({ tomTomKey, flowTileUrl, flowVectorUrl, incidentsUrl }) {
     super(tomTomKey, TomTomVersion.TRAFFIC)
@@ -19,12 +20,13 @@ export class TrafficService extends TomTomClient {
     this.#incidentsUrl = incidentsUrl
   }
 
-  // The timestamp makes each refresh a new URL, so old tiles aren't reused.
+  // Each refresh period gets its own URL, so old tiles aren't reused, while a page opened
+  // again in the same period can use the tiles it already has.
   getFlowTileUrl() {
     return this.buildUrl(this.#flowTileUrl, {
       style: TomTomQuery.FLOW_STYLE,
       tileSize: TomTomQuery.TILE_SIZE,
-      t: Date.now(),
+      t: this.#period,
     })
   }
 
@@ -41,7 +43,22 @@ export class TrafficService extends TomTomClient {
     return promise
   }
 
-  async fetchIncidents() {
+  // maxAgeMs lets callers share the last download, as the map and drive mode both show them.
+  async fetchIncidents({ maxAgeMs = 0 } = {}) {
+    if (this.#incidents && Date.now() - this.#incidents.time <= maxAgeMs) return this.#incidents.promise
+    const promise = this.#downloadIncidents()
+    this.#incidents = { time: Date.now(), promise }
+    promise.catch(() => {
+      if (this.#incidents?.promise === promise) this.#incidents = null
+    })
+    return promise
+  }
+
+  get #period() {
+    return Math.floor(Date.now() / Time.REFRESH_MS)
+  }
+
+  async #downloadIncidents() {
     const { incidents = [] } = await this.fetchJson(
       this.#incidentsUrl,
       { bbox: TomTomQuery.METRO_CEBU_BOUNDS, timeValidity: TomTomQuery.CURRENT_ONLY },
@@ -56,7 +73,7 @@ export class TrafficService extends TomTomClient {
 
   async #fetchRoadTile({ x, y, z }) {
     const url = this.#flowVectorUrl.replace('{z}', z).replace('{x}', x).replace('{y}', y)
-    const response = await this.request(url, { t: Date.now() })
+    const response = await this.request(url, { t: this.#period })
     const layer = new VectorTile(new PbfReader(await response.arrayBuffer())).layers[
       TomTomQuery.ROADS_LAYER
     ]

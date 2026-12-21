@@ -38,6 +38,17 @@
 - Incidents: the fields to return go in the `Attributes` header and the language in `Accept-Language`. Categories are words such as `roadClosed`. Delay and length are `delayInSeconds` and `lengthInMeters`.
 - Traffic flow: raster tiles use the `light` style. Vector tiles give `relative_speed` in place of `traffic_level`.
 
+### Fewer TomTom credits
+- Traffic and incidents refresh every 10 minutes instead of 5, and still not in hidden tabs.
+- Traffic tiles stop at zoom 15. Closer in, the map enlarges them instead of downloading more.
+- Tile addresses change once per refresh period, not on every request, so a page opened again reuses tiles.
+- The map and drive mode share one incidents download.
+- The last 50 searches and place details are remembered, so repeats cost nothing.
+- Search waits for a 0.5 s pause in typing, and drive mode checks traffic every 3 minutes instead of 2.
+
+### Messages
+- Errors are explained in plain words, such as "Search isn't working right now. Please try again in a moment.", or with a note to check the connection when offline. Technical details (TomTom status, missing `.env` values) go only to the browser console.
+
 ### Fixed
 - Pressing Enter in a search box with nothing highlighted chose "Choose on map" instead of the first place found.
 

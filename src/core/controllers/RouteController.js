@@ -1,4 +1,5 @@
 import { AppEvent, Message, TravelMode } from '../enums/index.js'
+import { UserError } from '../utils/UserError.js'
 import { RouteAnimationLayer } from '../layers/RouteAnimationLayer.js'
 import { RouteLayer } from '../layers/RouteLayer.js'
 import { Format } from '../utils/Format.js'
@@ -138,8 +139,7 @@ export class RouteController extends EventTarget {
       this.#showRecommendation(this.#advisor.recommend(routes))
     } catch (error) {
       if (signal.aborted) return
-      console.error(error)
-      this.#panel.routes.showMessage(`${Message.ROUTES_UNAVAILABLE} ${error.message}`)
+      this.#panel.routes.showMessage(UserError.messageFor(error, Message.ROUTES_UNAVAILABLE))
     }
   }
 

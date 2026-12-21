@@ -1,4 +1,5 @@
 import { AppEvent, CommuteRule, Message, Time, TravelMode } from '../enums/index.js'
+import { UserError } from '../utils/UserError.js'
 import { CommuteLayer } from '../layers/CommuteLayer.js'
 import { TrafficGrid } from '../models/TrafficGrid.js'
 import { Format } from '../utils/Format.js'
@@ -78,8 +79,7 @@ export class CommuteController {
       this.#select(plans[0] ?? null)
     } catch (error) {
       if (version !== this.#version) return
-      console.error(error)
-      this.#panel.commute.showMessage(`${Message.COMMUTE_UNAVAILABLE} ${error.message}`)
+      this.#panel.commute.showMessage(UserError.messageFor(error, Message.COMMUTE_UNAVAILABLE))
     }
   }
 

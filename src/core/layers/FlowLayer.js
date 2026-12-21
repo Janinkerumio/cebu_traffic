@@ -7,6 +7,7 @@ import {
   TomTomQuery,
 } from '../enums/index.js'
 import { TomTomError } from '../services/common/TomTomError.js'
+import { UserError } from '../utils/UserError.js'
 import { MapLayer } from './common/MapLayer.js'
 
 // Colours roads by how fast traffic is moving.
@@ -25,6 +26,7 @@ export class FlowLayer extends MapLayer {
       type: SourceType.RASTER,
       tiles: [this.#service.getFlowTileUrl()],
       tileSize: TomTomQuery.TILE_SIZE,
+      maxzoom: TomTomQuery.FLOW_MAX_ZOOM,
     })
     this.map.addLayer(
       { id: LayerId.TRAFFIC_FLOW, type: LayerType.RASTER, source: this.sourceId },
@@ -38,7 +40,6 @@ export class FlowLayer extends MapLayer {
   }
 
   handleError(error) {
-    const { message } = new TomTomError(error?.status)
-    this.#notice.show(`${Message.FLOW_UNAVAILABLE} ${message}`)
+    this.#notice.show(UserError.messageFor(new TomTomError(error?.status), Message.FLOW_UNAVAILABLE))
   }
 }

@@ -1,4 +1,5 @@
 import { IncidentPopup } from '../components/TrafficMap/IncidentPopup.js'
+import { UserError } from '../utils/UserError.js'
 import {
   Color,
   Cursor,
@@ -87,8 +88,7 @@ export class IncidentLayer extends MapLayer {
       this.source?.setData(this.#toGeoJSON())
       this.#list.show(visible, this.#findWorstJams(incidents))
     } catch (error) {
-      console.error(error)
-      this.#list.showError(`${Message.INCIDENTS_UNAVAILABLE} ${error.message}`)
+      this.#list.showError(UserError.messageFor(error, Message.INCIDENTS_UNAVAILABLE))
     }
   }
 

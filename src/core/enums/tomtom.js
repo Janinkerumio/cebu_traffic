@@ -21,6 +21,10 @@ export const TomTomQuery = Object.freeze({
   LANGUAGE: 'en-GB',
   CURRENT_ONLY: 'present',
   TILE_SIZE: 512,
+  // Closer in, the map enlarges these traffic tiles instead of downloading more.
+  FLOW_MAX_ZOOM: 15,
+  // How many searches and place details to remember, so repeats cost nothing.
+  CACHE_LIMIT: 50,
   // Raster traffic flow colours made for a light base map.
   FLOW_STYLE: 'light',
   // Low zoom covers Metro Cebu's main roads in a few tiles, to save quota.
@@ -46,6 +50,13 @@ export const RouteQuery = Object.freeze({
   INSTRUCTIONS_TYPE: 'text',
   GUIDANCE_VERSION: 2,
   INSTRUCTION_PHONETICS: 'IPA',
+})
+
+// For the console only: what went wrong with a TomTom request.
+export const TomTomProblem = Object.freeze({
+  KEY_REJECTED: 'TomTom rejected the API key, or it has no credits left for this API.',
+  LIMIT_REACHED: 'The TomTom request limit was reached.',
+  UNREACHABLE: "Couldn't reach TomTom.",
 })
 
 export const HttpStatus = Object.freeze({
